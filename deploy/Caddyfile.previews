@@ -2,6 +2,7 @@
 # deploy/Dockerfile fills in the domain and the DNS provider and copies this to /etc/caddy/sites/.
 # The hosts are random, so the certificate is a wildcard, which needs the DNS-01 challenge.
 # PREVIEW_DNS_TOKEN comes from ${ZOOID_HOME}/caddy.env (deploy/docker-compose.yml).
+# route53 takes no token: deploy/Dockerfile drops it, and the module reads AWS_* from caddy.env or the EC2 role.
 *.__PREVIEW_DOMAIN__ {
 	tls {
 		dns __DNS_PROVIDER__ {env.PREVIEW_DNS_TOKEN}

@@ -816,6 +816,13 @@ names, for example `cloudflare` (pin a version with `cloudflare@v0.2.1`). Caddy 
 `dns <provider> {env.PREVIEW_DNS_TOKEN}`. That fits Cloudflare, Hetzner and DigitalOcean. For a provider that
 needs other settings, edit `deploy/Caddyfile.previews`.
 
+**Route 53** (`PREVIEW_DNS_PROVIDER=route53@v1.6.3`) takes no token. The module uses the AWS SDK credentials:
+`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` in `caddy.env`, or, without them, the EC2 instance role. The
+container reaches the role only when the instance's IMDS hop limit is 2. `AWS_REGION` is optional (default
+`us-east-1`). Give the key or role only these actions: `route53:ChangeResourceRecordSets` and
+`route53:ListResourceRecordSets` on `arn:aws:route53:::hostedzone/<zone id>`, `route53:GetChange` on
+`arn:aws:route53:::change/*`, and `route53:ListHostedZones` and `route53:ListHostedZonesByName` on `*`.
+
 The token goes in its own file, `${ZOOID_HOME}/caddy.env` (mode 600), which only the `web` container reads.
 Never put it in `.env`: the daemon gets every key of `.env`, and agents inherit the daemon's environment.
 `backup.sh` includes `caddy.env`. Give the token only the right to edit DNS records of the preview domain.
@@ -828,7 +835,8 @@ Never put it in `.env`: the daemon gets every key of `.env`, and agents inherit 
    PREVIEW_DOMAIN=fabrium-preview.net
    PREVIEW_DNS_PROVIDER=cloudflare
    ```
-3. Create `${ZOOID_HOME}/caddy.env` with `PREVIEW_DNS_TOKEN=<token>`, and run `chmod 600` on it.
+3. Create `${ZOOID_HOME}/caddy.env` with `PREVIEW_DNS_TOKEN=<token>`, and run `chmod 600` on it. For Route 53,
+   put the AWS keys there instead, or skip this step when the instance role has the rights.
 4. Add this line to `${ZOOID_HOME}/workforce/zooid.yaml` (it reads the domain from `.env`):
    ```yaml
    previews: { origin: 'https://*.${PREVIEW_DOMAIN}' }
